@@ -38,11 +38,11 @@ ol{padding-left:1.2em;margin:0}li{margin:6px 0}
 <body>
 <div class="wrap">
 <h1>Shape Studies, in layers</h1>
-<p class="sub">Each layer floats a little above the one below it, with Santa standing on top. Drag to look around the edges.</p>
+<p class="sub">Santa stands in front of the art, and each layer of the backdrop floats a little in front of the one behind it. Drag to look around the edges.</p>
 
-<model-viewer id="mv" src="shape-studies.glb" ios-src="shape-studies.usdz" alt="Shape Studies print lying flat, layers floating above each other, Santa standing on top"
+<model-viewer id="mv" src="shape-studies.glb" ios-src="shape-studies.usdz" alt="Santa standing in front of the Shape Studies print, whose layers are spaced apart in depth"
   camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor"
-  camera-orbit="0deg 60deg auto" shadow-intensity="0.6" exposure="1" interaction-prompt="none">
+  camera-orbit="0deg 78deg auto" shadow-intensity="0.6" exposure="1" interaction-prompt="none">
   <button slot="ar-button" class="btn main" style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%)">View on your table</button>
 </model-viewer>
 
@@ -50,13 +50,13 @@ ol{padding-left:1.2em;margin:0}li{margin:6px 0}
   <a class="btn main" id="ios" rel="ar" href="shape-studies.usdz"><img alt="" style="display:none">Open in AR on iPhone</a>
   <a class="btn alt" id="android" href="#">Open in AR on Android</a>
 </div>
-<p class="note"><span class="tag">Lies flat on the table · about 20 × 25 cm · layers 1.2 cm apart · Santa 12 cm tall</span> The model is about 20 MB, so give it a few seconds to load.</p>
+<p class="note"><span class="tag">Stands upright as a backdrop · about 20 × 25 cm · layers 1.5 cm apart · Santa 12 cm tall in front</span> The model is about 20 MB, so give it a few seconds to load.</p>
 
 <h2>How to see it on a table</h2>
 <div class="cols">
   <div><strong>iPhone or iPad</strong>
   <ol><li>Open this page on the phone and tap <em>Open in AR on iPhone</em>.</li>
-  <li>Point the camera at a table and move it slowly until the art appears flat on it.</li>
+  <li>Point the camera at a table and move it slowly until the art appears.</li>
   <li>Pinch to resize, drag to move, and walk around it to see the layers separate.</li></ol></div>
   <div><strong>Android</strong>
   <ol><li>Open this page in Chrome and tap <em>Open in AR on Android</em>.</li>
@@ -78,7 +78,7 @@ ol{padding-left:1.2em;margin:0}li{margin:6px 0}
   let t0 = null, user = false;
   mv.addEventListener('camera-change', e => { if (e.detail.source === 'user-interaction') user = true; });
   const swing = t => { if (t0 === null) t0 = t;
-    if (!user && !still) mv.cameraOrbit = (Math.sin((t - t0) / 1800) * 35).toFixed(1) + 'deg 60deg auto';
+    if (!user && !still) mv.cameraOrbit = (Math.sin((t - t0) / 1800) * 35).toFixed(1) + 'deg 78deg auto';
     requestAnimationFrame(swing); };
   if (!still) requestAnimationFrame(swing);
 }
