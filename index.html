@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape Studies in AR</title>
+<meta name="claude:search" content="A layered abstract print shown as a pop-up diorama: each colour layer floats a few centimetres in front of the last. Spin it in 3D on screen, or open it in augmented reality on a phone to stand it on a real table and walk around it. Like a paper theatre or shadow box viewed in AR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta property="og:title" content="Shape Studies in AR">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet gallery placard, the art does the talking
+   IDEA: a paper theatre / shadow box on a plinth
+   PICTURE: the live 3D stack, large, slowly swinging so the depth shows
+   COLOUR and TYPE: warm paper ground, ink text, one clay accent; Fraunces + Work Sans
+   LAYOUT: viewer first, AR button under it, short how-to beneath */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#1b1916);--ink:light-dark(#22201c,#f1ece2);--soft:light-dark(#6d665b,#b3ab9d);--acc:#c4572f;--card:light-dark(#ebe4d7,#262320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+h1{font:500 clamp(30px,5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 20px}
+model-viewer{width:100%;height:min(68vh,620px);background:radial-gradient(ellipse at 50% 85%,var(--card),var(--bg) 70%);border-radius:18px;--poster-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;font:500 16px "Work Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--acc);color:#fff}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.note{color:var(--soft);font-size:14px;margin:4px 0 0}
+h2{font:500 22px/1.2 Fraunces,Georgia,serif;margin:36px 0 10px}
+ol{padding-left:1.2em;margin:0}li{margin:6px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.tag{display:inline-block;background:var(--card);border-radius:8px;padding:2px 8px;font-size:14px}
+@media(prefers-reduced-motion:reduce){model-viewer{--anim:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Shape Studies, in layers</h1>
+<p class="sub">Each layer floats a little in front of the one behind it. Drag to look around the edges.</p>
+
+<model-viewer id="mv" src="shape-studies.glb" ios-src="shape-studies.usdz" alt="Shape Studies print standing upright, layers spaced apart in depth"
+  camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor"
+  camera-orbit="0deg 80deg auto" shadow-intensity="0.6" exposure="1" interaction-prompt="none">
+  <button slot="ar-button" class="btn main" style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%)">View on your table</button>
+</model-viewer>
+
+<div class="row">
+  <a class="btn main" id="ios" rel="ar" href="shape-studies.usdz"><img alt="" style="display:none">Open in AR on iPhone</a>
+  <a class="btn alt" id="android" href="#">Open in AR on Android</a>
+</div>
+<p class="note"><span class="tag">6 layers · about 30 × 38 cm on the table · 3 cm between layers</span> The model is about 10 MB, so give it a few seconds to load.</p>
+
+<h2>How to see it on a table</h2>
+<div class="cols">
+  <div><strong>iPhone or iPad</strong>
+  <ol><li>Open this page on the phone and tap <em>Open in AR on iPhone</em>.</li>
+  <li>Point the camera at a table and move it slowly until the art appears.</li>
+  <li>Pinch to resize, drag to move, and walk around it to see the layers separate.</li></ol></div>
+  <div><strong>Android</strong>
+  <ol><li>Open this page in Chrome and tap <em>Open in AR on Android</em>.</li>
+  <li>Scan the table slowly, then tap to place the art.</li>
+  <li>Needs a phone with Google Play Services for AR (most recent phones have it).</li></ol></div>
+</div>
+</div>
+<script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script>
+{
+  const base = new URL('.', location.href).href;
+  const glb = new URL('shape-studies.glb', base).href;
+  const a = document.getElementById('android');
+  a.href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(glb) +
+    '&mode=ar_preferred&resizable=true#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=' +
+    encodeURIComponent(location.href) + ';end;';
+  const mv = document.getElementById('mv');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = null, user = false;
+  mv.addEventListener('camera-change', e => { if (e.detail.source === 'user-interaction') user = true; });
+  const swing = t => { if (t0 === null) t0 = t;
+    if (!user && !still) mv.cameraOrbit = (Math.sin((t - t0) / 1800) * 35).toFixed(1) + 'deg 80deg auto';
+    requestAnimationFrame(swing); };
+  if (!still) requestAnimationFrame(swing);
+}
+</script>
+</body>
+</html>
