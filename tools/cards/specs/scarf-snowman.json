@@ -1,0 +1,13 @@
+{
+  "id": "scarf-snowman",
+  "title": "Waving Snowman",
+  "blurb": "Merry Christmas sign and falling snow",
+  "thumb": "../art/scarf-snowman.jpg",
+  "free_only": true,
+  "order": 4,
+  "site_usdz": "../xmas/scarf-snowman.usdz",
+  "site_glb": "../xmas/scarf-snowman.glb",
+  "site_page": "",
+  "source": "/mnt/project-files/ar-art/characters/scarf-snowman.glb",
+  "build": "python tools/cards/build_character.py SOURCE OUT_DIR ID --height 0.22"
+}

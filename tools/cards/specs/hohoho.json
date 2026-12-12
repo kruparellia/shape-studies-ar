@@ -1,0 +1,13 @@
+{
+  "id": "hohoho",
+  "title": "HO HO HO!",
+  "blurb": "Puffy 3D words at different depths",
+  "thumb": "../art/hohoho.jpg",
+  "free_only": true,
+  "order": 5,
+  "site_usdz": "../xmas/hohoho.usdz",
+  "site_glb": "../xmas/hohoho.glb",
+  "site_page": "",
+  "source": "/mnt/project-files/ar-art/hohoho/hohoho_spec.json",
+  "build": "build3d.py hohoho_spec.json hohoho.usdz"
+}

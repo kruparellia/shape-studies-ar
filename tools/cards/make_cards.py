@@ -15,7 +15,7 @@ Spec keys (specs/<id>.json, paths relative to the spec or absolute):
   id, title, blurb, thumb (image for the menu), model_glb, model_usdz,
   art_width_m (artwork width inside the model, metres), display_width_cm (default 13), stand_at (default 0.9),
   order (menu position), texture_scale (default 0.5),
-  site_usdz / site_glb / site_page (the piece's normal table-AR files and page on the site, relative to cards/)
+  free_only (true: just table AR, skip card-tracking files), site_usdz / site_glb / site_page (the piece's normal table-AR files and page on the site, relative to cards/)
 Needs: pillow reportlab qrcode usd-core, node + playwright chromium.
 """
 import json, os, subprocess, sys, shutil, tempfile, zipfile, math
@@ -122,8 +122,12 @@ def build_piece(spec_path):
     width_cm = SHEET['print_width_cm']
     out = os.path.join(CARDS, 'p', spec['id']); os.makedirs(out, exist_ok=True)
     disp = spec.get('display_width_cm', 13)
-    scale_m = (disp / 100) / spec['art_width_m']               # model metres -> real metres
+    scale_m = (disp / 100) / spec['art_width_m'] if 'art_width_m' in spec else 1.0               # model metres -> real metres
     t = Image.open(rel(spec['thumb'])).convert('RGB'); t.thumbnail((600, 600), Image.LANCZOS); t.save(os.path.join(out, 'thumb.jpg'), quality=85)
+    if spec.get('free_only'):   # table AR only (no printed-card tracking files)
+        print('built piece', spec['id'])
+        return {'id': spec['id'], 'title': spec['title'], 'blurb': spec.get('blurb', ''), 'order': spec.get('order', 100),
+                'thumb': f"p/{spec['id']}/thumb.jpg", 'free_usdz': spec['site_usdz'], 'free_glb': spec['site_glb'], 'page': spec.get('site_page', '')}
     glb_optimize.optimize(rel(spec['model_glb']), os.path.join(out, 'model.glb'), spec.get('texture_scale', 0.5), 1024)
     make_usdz(rel(spec['model_usdz']), os.path.join(out, 'card.usdz'), scale_m, spec.get('stand_at', 0.9), width_cm,
               os.path.join(CARDS, 'sheet', 'marker.jpg'))

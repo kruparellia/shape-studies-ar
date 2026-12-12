@@ -40,5 +40,35 @@
   "free_usdz": "../nike/nike.usdz",
   "free_glb": "../nike/nike.glb",
   "page": "../nike/"
+ },
+ {
+  "id": "sneaker-snowman",
+  "title": "Sneaker Snowman",
+  "blurb": "Merry Christmas sign and falling snow",
+  "order": 3,
+  "thumb": "p/sneaker-snowman/thumb.jpg",
+  "free_usdz": "../xmas/sneaker-snowman.usdz",
+  "free_glb": "../xmas/sneaker-snowman.glb",
+  "page": ""
+ },
+ {
+  "id": "scarf-snowman",
+  "title": "Waving Snowman",
+  "blurb": "Merry Christmas sign and falling snow",
+  "order": 4,
+  "thumb": "p/scarf-snowman/thumb.jpg",
+  "free_usdz": "../xmas/scarf-snowman.usdz",
+  "free_glb": "../xmas/scarf-snowman.glb",
+  "page": ""
+ },
+ {
+  "id": "hohoho",
+  "title": "HO HO HO!",
+  "blurb": "Puffy 3D words at different depths",
+  "order": 5,
+  "thumb": "p/hohoho/thumb.jpg",
+  "free_usdz": "../xmas/hohoho.usdz",
+  "free_glb": "../xmas/hohoho.glb",
+  "page": ""
  }
 ]
