@@ -1,5 +1,9 @@
 # AR Christmas cards (one QR for everything)
 
+**Current behaviour (2026-12-12):** the QR opens `cards/`, which lists the pieces; tapping one opens it in normal
+table AR (AR Quick Look on iPhone, Scene Viewer on Android) where it snaps to surfaces and can be moved and scaled.
+The card-tracking viewer below (`cards/ar.html`) is kept but not linked, because it didn't stay on the paper on k's phone.
+
 Everyone gets the same printed sheet: "Merry Christmas" + a festive pattern with one QR code in the middle.
 The QR opens the base site `https://kruparellia.github.io/shape-studies-ar/cards/`, where you pick a piece.
 The AR page tracks the printed pattern in the phone browser (MindAR) and the piece rises out of the paper and

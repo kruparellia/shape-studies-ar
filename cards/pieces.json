@@ -8,7 +8,10 @@
   "model": "p/santa/model.glb",
   "usdz": "p/santa/card.usdz",
   "scale": 4.0625,
-  "standAt": 0.9
+  "standAt": 0.9,
+  "free_usdz": "../shape-studies.usdz",
+  "free_glb": "../shape-studies.glb",
+  "page": ".././"
  },
  {
   "id": "nike",
@@ -19,6 +22,9 @@
   "model": "p/nike/model.glb",
   "usdz": "p/nike/card.usdz",
   "scale": 2.70833,
-  "standAt": 0.9
+  "standAt": 0.9,
+  "free_usdz": "../nike/nike.usdz",
+  "free_glb": "../nike/nike.glb",
+  "page": "../nike/"
  }
 ]

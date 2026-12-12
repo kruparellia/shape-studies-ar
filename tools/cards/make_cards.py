@@ -14,7 +14,8 @@ Writes:  cards/sheet/  christmas-card-a4.pdf, christmas-card-letter.pdf, marker.
 Spec keys (specs/<id>.json, paths relative to the spec or absolute):
   id, title, blurb, thumb (image for the menu), model_glb, model_usdz,
   art_width_m (artwork width inside the model, metres), display_width_cm (default 13), stand_at (default 0.9),
-  order (menu position), texture_scale (default 0.5)
+  order (menu position), texture_scale (default 0.5),
+  site_usdz / site_glb / site_page (the piece's normal table-AR files and page on the site, relative to cards/)
 Needs: pillow reportlab qrcode usd-core, node + playwright chromium.
 """
 import json, os, subprocess, sys, shutil, tempfile, zipfile, math
@@ -130,7 +131,10 @@ def build_piece(spec_path):
     return {'id': spec['id'], 'title': spec['title'], 'blurb': spec.get('blurb', ''), 'order': spec.get('order', 100),
             'thumb': f"p/{spec['id']}/thumb.jpg", 'model': f"p/{spec['id']}/model.glb", 'usdz': f"p/{spec['id']}/card.usdz",
             'scale': round(scale_m * 100 / width_cm, 5),           # anchor units (marker widths) per model metre
-            'standAt': spec.get('stand_at', 0.9)}
+            'standAt': spec.get('stand_at', 0.9),
+            # free placement (AR Quick Look / Scene Viewer on a table, move + pinch to scale): paths relative to cards/
+            'free_usdz': spec.get('site_usdz', f"p/{spec['id']}/card.usdz"), 'free_glb': spec.get('site_glb', f"p/{spec['id']}/model.glb"),
+            'page': spec.get('site_page', '')}
 
 
 def main(args):
