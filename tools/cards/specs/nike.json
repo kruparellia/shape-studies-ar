@@ -1,0 +1,12 @@
+{
+  "id": "nike",
+  "title": "Nike",
+  "greeting": "Merry Christmas",
+  "subline": "and a very happy New Year",
+  "art": "../art/nike.jpg",
+  "model_glb": "/mnt/project-files/ar-art/nike/nike.glb",
+  "model_usdz": "/mnt/project-files/ar-art/nike/nike.usdz",
+  "art_width_m": 0.30,
+  "print_width_cm": 15,
+  "stand_at": 0.9
+}

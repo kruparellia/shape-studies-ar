@@ -1,0 +1,12 @@
+{
+  "id": "santa",
+  "title": "Santa",
+  "greeting": "Merry Christmas",
+  "subline": "and a very happy New Year",
+  "art": "../art/santa.jpg",
+  "model_glb": "../../../shape-studies.glb",
+  "model_usdz": "../../../shape-studies.usdz",
+  "art_width_m": 0.20,
+  "print_width_cm": 15,
+  "stand_at": 0.9
+}
