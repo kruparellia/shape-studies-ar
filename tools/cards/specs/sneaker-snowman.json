@@ -1,0 +1,13 @@
+{
+  "id": "sneaker-snowman",
+  "title": "Sneaker Snowman",
+  "blurb": "Merry Christmas sign and falling snow",
+  "thumb": "../art/sneaker-snowman.jpg",
+  "free_only": true,
+  "order": 3,
+  "site_usdz": "../xmas/sneaker-snowman.usdz",
+  "site_glb": "../xmas/sneaker-snowman.glb",
+  "site_page": "",
+  "source": "/mnt/project-files/ar-art/characters/sneaker-snowman.glb",
+  "build": "python tools/cards/build_character.py SOURCE OUT_DIR ID --height 0.22"
+}
