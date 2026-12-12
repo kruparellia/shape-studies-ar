@@ -23,6 +23,7 @@ h2{font:600 15px system-ui,sans-serif;letter-spacing:.08em;text-transform:upperc
 .grid a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--card)}
 .grid span{display:block;padding:10px 12px 12px;font-weight:600}
+.grid a.cam{display:inline-flex;align-items:center;margin:0 12px 12px;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .grid small{display:block;font-weight:400;color:var(--soft);font-size:13px;margin-top:2px}
 .how{background:#fff;border-radius:14px;padding:14px 18px;margin-top:26px;color:var(--soft);font-size:15px}
 .how ol{margin:6px 0 0;padding-left:1.2em}.how a{color:var(--green)}
@@ -43,6 +44,7 @@ h2{font:600 15px system-ui,sans-serif;letter-spacing:.08em;text-transform:upperc
       <li>Move your phone slowly over a table or the floor until it appears.</li>
       <li>Drag to move it, pinch to make it bigger or smaller, and walk around it.</li>
     </ol>
+    <p style="margin:10px 0 0">Tap <em>Selfie camera</em> to put it next to you with the front camera and take a photo. The 🤳 button switches cameras.</p>
   </div>
 </div>
 <script>
@@ -64,7 +66,8 @@ fetch('pieces.json').then(r => r.json()).then(list => {
     } else a.href = p.page;
     const cap = document.createElement('span'); cap.textContent = p.title;
     if (p.blurb) { const s = document.createElement('small'); s.textContent = p.blurb; cap.append(s); }
-    li.append(a, cap); g.append(li);
+    const cam = document.createElement('a'); cam.className = 'cam'; cam.href = 'camera.html?p=' + encodeURIComponent(p.id); cam.textContent = '🤳 Selfie camera';
+    li.append(a, cap, cam); g.append(li);
   }
 });
 </script>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Merry Christmas · camera</title>
+<style>
+/* Camera page: the piece floats over the live camera (selfie or back), drag / pinch / twist it, take a full-resolution photo. */
+:root{--red:#b3261e;--ink:#1f2a22}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font:16px/1.4 system-ui,-apple-system,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;overflow:hidden}
+#video,#gl{position:absolute;left:0;top:0;transform-origin:0 0}
+#video{object-fit:fill}
+#video.mirror{transform:scaleX(-1);transform-origin:50% 50%}
+.bar{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:3;pointer-events:none}
+.bar>*{pointer-events:auto}
+#top{top:max(12px,env(safe-area-inset-top))}
+#bottom{bottom:max(22px,env(safe-area-inset-bottom))}
+.round{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.round:focus-visible,#shutter:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--red);cursor:pointer}
+#shutter:active{transform:scale(.94)}
+#title{background:rgba(0,0,0,.45);padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px}
+#tip{position:fixed;left:50%;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 96px);transform:translateX(-50%);background:rgba(0,0,0,.55);padding:8px 14px;border-radius:12px;font-size:14px;z-index:3;white-space:nowrap;transition:opacity .6s}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .25s}
+#shot{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#shot.on{display:flex}
+#shot img{max-width:100%;max-height:72vh;border-radius:10px}
+#shot .row{display:flex;gap:12px}
+.btn{min-height:50px;padding:0 24px;border-radius:999px;border:0;font:600 17px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--red);color:#fff}.btn.alt{background:#fff;color:var(--ink)}
+#res{font-size:12px;opacity:.7}
+#msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;z-index:2}
+</style>
+</head>
+<body>
+<div id="stage"><video id="video" playsinline muted autoplay></video><canvas id="gl"></canvas></div>
+<div id="msg">Starting the camera…</div>
+<div class="bar" id="top"><a class="round" href="./" aria-label="Back to all surprises">←</a><span id="title"></span><button class="round" id="reset" aria-label="Reset position">⟲</button></div>
+<div class="bar" id="bottom"><button class="round" id="flip" aria-label="Switch camera">🤳</button><button id="shutter" aria-label="Take photo"></button><span class="round" style="visibility:hidden"></span></div>
+<div id="tip">Drag to move · pinch to resize · twist to turn</div>
+<div id="flash"></div>
+<div id="shot"><img id="shotImg" alt="Your photo"><div id="res"></div><div class="row"><button class="btn main" id="save">Save / share</button><button class="btn alt" id="again">Back</button></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const $ = id => document.getElementById(id);
+const want = new URLSearchParams(location.search).get('p');
+const pieces = await (await fetch('pieces.json')).json();
+const piece = pieces.find(p => p.id === want) || pieces[0];
+$('title').textContent = piece.title;
+let facing = new URLSearchParams(location.search).get('cam') === 'back' ? 'environment' : 'user';
+
+// ---------- camera at the highest resolution the phone offers ----------
+const video = $('video');
+let stream = null;
+async function startCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  $('msg').style.display = 'grid'; $('msg').textContent = 'Starting the camera…';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
+      facingMode: { ideal: facing }, width: { ideal: 4096 }, height: { ideal: 4096 }, frameRate: { ideal: 30 } } });
+    const track = stream.getVideoTracks()[0];
+    // push to the top of what this camera supports
+    const caps = track.getCapabilities ? track.getCapabilities() : null;
+    if (caps && caps.width && caps.height) {
+      try { await track.applyConstraints({ width: { ideal: caps.width.max }, height: { ideal: caps.height.max } }); } catch (e) {}
+    }
+    video.srcObject = stream; await video.play();
+    video.classList.toggle('mirror', facing === 'user');
+    $('msg').style.display = 'none';
+    layout(); reset();
+  } catch (e) {
+    console.error(e);
+    $('msg').textContent = 'Could not open the camera. Open this page in Safari or Chrome and allow camera access.';
+  }
+}
+
+// ---------- 3D: the piece over the video ----------
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(0.4, 1, 1.2); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 50);
+camera.position.set(0, 0, 1);
+const holder = new THREE.Group(); scene.add(holder);
+const turn = new THREE.Group(); holder.add(turn);
+let mixer = null, base = 1, modelSize = new THREE.Vector3(1, 1, 1);
+new GLTFLoader().load(piece.model, gltf => {
+  const m = gltf.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  m.position.sub(c); base = 1 / Math.max(size.x, size.y); modelSize = size; turn.add(m);
+  if (gltf.animations.length) { mixer = new THREE.AnimationMixer(m); gltf.animations.forEach(a => mixer.clipAction(a).play()); }
+  reset();
+}, undefined, e => { console.error(e); $('msg').style.display = 'grid'; $('msg').textContent = 'Could not load ' + piece.title; });
+const state = { x: 0, y: -0.12, s: 1, r: -0.35 };
+function reset() {
+  // fit the piece in the visible part of the picture: 75% of the screen width or 55% of its height
+  const H = planeH(), visW = H * innerWidth / box.h, visH = H * innerHeight / box.h;
+  const fit = Math.min(0.75 * visW / (modelSize.x * base), 0.55 * visH / (modelSize.y * base));
+  Object.assign(state, { x: 0, y: -0.18 * visH, s: fit, r: -0.35 }); apply();
+}
+function apply() { holder.position.set(state.x, state.y, 0); holder.scale.setScalar(base * state.s); turn.rotation.y = state.r; }
+
+// size the video and canvas to "cover" the screen with the same box, so the photo matches what you see
+let box = { w: 1, h: 1, x: 0, y: 0 };
+function layout() {
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720, sw = innerWidth, sh = innerHeight;
+  const k = Math.max(sw / vw, sh / vh);
+  box = { w: vw * k, h: vh * k, x: (sw - vw * k) / 2, y: (sh - vh * k) / 2 };
+  for (const el of [video, canvas]) { el.style.width = box.w + 'px'; el.style.height = box.h + 'px'; el.style.left = box.x + 'px'; el.style.top = box.y + 'px'; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(box.w, box.h, false);
+  camera.aspect = box.w / box.h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', layout); video.addEventListener('loadedmetadata', layout);
+
+// ---------- touch: drag to move, pinch to scale, twist to turn ----------
+const pts = new Map(); let g0 = null;
+const planeH = () => 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // view height at z=0 (camera at z=1)
+function gesture() {
+  const p = [...pts.values()];
+  if (!p.length) return null;
+  if (p.length === 1) return { x: p[0].x, y: p[0].y };
+  const dx = p[1].x - p[0].x, dy = p[1].y - p[0].y;
+  return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.hypot(dx, dy), a: Math.atan2(dy, dx) };
+}
+canvas.parentElement.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); g0 = { g: gesture(), s: { ...state } }; hideTip(); });
+addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const g = gesture(), u = planeH() / box.h;
+  state.x = g0.s.x + (g.x - g0.g.x) * u; state.y = g0.s.y - (g.y - g0.g.y) * u;
+  if (g.d && g0.g.d) { state.s = Math.min(8, Math.max(0.05, g0.s.s * g.d / g0.g.d)); state.r = g0.s.r + (g.a - g0.g.a) * 1.5; }
+  apply();
+});
+const up = e => { pts.delete(e.pointerId); g0 = pts.size ? { g: gesture(), s: { ...state } } : null; };
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+addEventListener('wheel', e => { state.s = Math.min(8, Math.max(0.05, state.s * Math.exp(-e.deltaY / 500))); apply(); }, { passive: true });
+let tipT = setTimeout(hideTip, 6000); function hideTip() { $('tip').style.opacity = 0; clearTimeout(tipT); }
+
+// ---------- photo at full camera resolution ----------
+let lastBlob = null;
+$('shutter').onclick = async () => {
+  const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
+  $('flash').style.opacity = 1; setTimeout(() => $('flash').style.opacity = 0, 180);
+  const out = document.createElement('canvas'); out.width = vw; out.height = vh;
+  const ctx = out.getContext('2d');
+  if (facing === 'user') { ctx.translate(vw, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, 0, 0, vw, vh); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // re-render the 3D layer at the photo's resolution (capped by the GPU's limit)
+  const max = renderer.capabilities.maxTextureSize, f = Math.min(1, max / Math.max(vw, vh));
+  renderer.setPixelRatio(1); renderer.setSize(Math.round(vw * f), Math.round(vh * f), false); renderer.render(scene, camera);
+  ctx.drawImage(canvas, 0, 0, vw, vh);
+  layout();
+  lastBlob = await new Promise(r => out.toBlob(r, 'image/jpeg', 0.95));
+  $('shotImg').src = URL.createObjectURL(lastBlob); $('res').textContent = `${vw} × ${vh} px`;
+  $('shot').classList.add('on');
+};
+$('save').onclick = async () => {
+  const file = new File([lastBlob], `christmas-${piece.id}.jpg`, { type: 'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+};
+$('again').onclick = () => $('shot').classList.remove('on');
+$('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCamera(); };
+$('reset').onclick = reset;
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); renderer.render(scene, camera); });
+layout(); startCamera();
+</script>
+</body>
+</html>
