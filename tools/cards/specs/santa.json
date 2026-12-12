@@ -1,0 +1,12 @@
+{
+  "id": "santa",
+  "title": "Santa & Shape Studies",
+  "blurb": "Santa in front of a layered print",
+  "thumb": "../art/santa.jpg",
+  "model_glb": "../../../shape-studies.glb",
+  "model_usdz": "../../../shape-studies.usdz",
+  "art_width_m": 0.2,
+  "display_width_cm": 13,
+  "stand_at": 0.9,
+  "order": 1
+}
