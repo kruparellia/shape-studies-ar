@@ -1,0 +1,24 @@
+[
+ {
+  "id": "santa",
+  "title": "Santa & Shape Studies",
+  "blurb": "Santa in front of a layered print",
+  "order": 1,
+  "thumb": "p/santa/thumb.jpg",
+  "model": "p/santa/model.glb",
+  "usdz": "p/santa/card.usdz",
+  "scale": 4.0625,
+  "standAt": 0.9
+ },
+ {
+  "id": "nike",
+  "title": "Nike",
+  "blurb": "A deep graffiti shadow box",
+  "order": 2,
+  "thumb": "p/nike/thumb.jpg",
+  "model": "p/nike/model.glb",
+  "usdz": "p/nike/card.usdz",
+  "scale": 2.70833,
+  "standAt": 0.9
+ }
+]

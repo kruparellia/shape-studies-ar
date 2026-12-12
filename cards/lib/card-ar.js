@@ -9,9 +9,9 @@ const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 const clamp01 = t => Math.min(1, Math.max(0, t));
 
 /**
- * cfg: { target, model, artWidthM, artAspect, standAt }
- *   artWidthM  width of the artwork inside the model, in metres (maps to the printed width)
- *   artAspect  printed art height / width
+ * cfg: { target, model, scale, artAspect, standAt }
+ *   scale      anchor units per model metre (the printed marker is 1 unit wide)
+ *   artAspect  printed marker height / width
  *   standAt    where the back of the model stands, 0 = card centre, 1 = top edge of the art (default 0.9)
  * ui: { container, onProgress(fraction), onFound(), onLost(), onReady() }
  */
@@ -38,7 +38,7 @@ export async function startCard(cfg, ui) {
     e => ui.onProgress && e.total && ui.onProgress(e.loaded / e.total), rej)).then(gltf => {
     const model = gltf.scene;
     const box = new THREE.Box3().setFromObject(model);
-    s = 1 / cfg.artWidthM;                                   // 1 anchor unit = printed art width
+    s = cfg.scale;                                           // anchor units per model metre (1 unit = printed marker width)
     const backY = (cfg.artAspect / 2) * (cfg.standAt ?? 0.9);
     rise.position.set(0, backY + box.min.z * s, 0);           // back of the model at backY
     grow.add(model); grow.scale.set(s, 0.001, s * 0.15);
