@@ -70,5 +70,15 @@
   "free_usdz": "../xmas/hohoho.usdz",
   "free_glb": "../xmas/hohoho.glb",
   "page": ""
+ },
+ {
+  "id": "spidey-santa",
+  "title": "Santa Spider-Man",
+  "blurb": "Merry Christmas sign and falling snow",
+  "order": 6,
+  "thumb": "p/spidey-santa/thumb.jpg",
+  "free_usdz": "../xmas/spidey-santa.usdz",
+  "free_glb": "../xmas/spidey-santa.glb",
+  "page": ""
  }
 ]
