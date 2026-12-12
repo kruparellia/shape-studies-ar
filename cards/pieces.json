@@ -1,5 +1,19 @@
 [
  {
+  "id": "snowman",
+  "title": "Snowman",
+  "blurb": "A snowy village scene in 6 layers",
+  "order": 0,
+  "thumb": "p/snowman/thumb.jpg",
+  "model": "p/snowman/model.glb",
+  "usdz": "p/snowman/card.usdz",
+  "scale": 4.0625,
+  "standAt": 0.9,
+  "free_usdz": "../snowman/snowman.usdz",
+  "free_glb": "../snowman/snowman.glb",
+  "page": "camera.html?p=snowman"
+ },
+ {
   "id": "santa",
   "title": "Santa & Shape Studies",
   "blurb": "Santa in front of a layered print",
