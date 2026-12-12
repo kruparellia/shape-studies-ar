@@ -1,7 +1,7 @@
 {
   "id": "spidey-santa",
   "title": "Santa Spider-Man",
-  "blurb": "Merry Christmas sign and falling snow",
+  "blurb": "Big clean 3D model",
   "thumb": "../art/spidey-santa.jpg",
   "free_only": true,
   "order": 6,
@@ -9,5 +9,5 @@
   "site_glb": "../xmas/spidey-santa.glb",
   "site_page": "",
   "source": "/mnt/project-files/ar-art/characters/spidey-santa.glb (fal hyper3d/rodin v2.5 request 01a26832-6b0f-7b50-8be8-c669960fc95b)",
-  "build": "build_character.py SOURCE OUT spidey-santa --height 0.20"
+  "build": "build_character.py SOURCE OUT spidey-santa --height 0.40 --plain"
 }

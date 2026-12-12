@@ -155,11 +155,12 @@ def write_usdz(out, name, ch, sign, flakes, flake_r, tmp):
                   normal='0/char_normal.png' if tex['normal'] else None, mr='0/char_mr.png' if tex['mr'] else None)
     mesh('/Root/Character', P, N, np.stack([UV[:, 0], 1 - UV[:, 1]], 1), I, cm, double=True)
     # sign: front and back quads (back uses mirrored u so the words read correctly from behind)
-    (w, h, cy, z) = sign
-    q = np.array([[-w / 2, cy - h / 2, z], [w / 2, cy - h / 2, z], [w / 2, cy + h / 2, z], [-w / 2, cy + h / 2, z]])
-    smat = material('/Root/Looks/Sign', '0/sign.png', 0.6, 0.0, opacity_tex=True, emissive=(0.12, 0.12, 0.12))
-    mesh('/Root/SignFront', q + [0, 0, 0.0015], np.tile([0, 0, 1.0], (4, 1)), np.array([[0, 0], [1, 0], [1, 1], [0, 1]]), np.array([0, 1, 2, 0, 2, 3]), smat)
-    mesh('/Root/SignBack', q - [0, 0, 0.0015], np.tile([0, 0, -1.0], (4, 1)), np.array([[1, 0], [0, 0], [0, 1], [1, 1]]), np.array([0, 2, 1, 0, 3, 2]), smat)
+    if sign:
+     (w, h, cy, z) = sign
+     q = np.array([[-w / 2, cy - h / 2, z], [w / 2, cy - h / 2, z], [w / 2, cy + h / 2, z], [-w / 2, cy + h / 2, z]])
+     smat = material('/Root/Looks/Sign', '0/sign.png', 0.6, 0.0, opacity_tex=True, emissive=(0.12, 0.12, 0.12))
+     mesh('/Root/SignFront', q + [0, 0, 0.0015], np.tile([0, 0, 1.0], (4, 1)), np.array([[0, 0], [1, 0], [1, 1], [0, 1]]), np.array([0, 1, 2, 0, 2, 3]), smat)
+     mesh('/Root/SignBack', q - [0, 0, 0.0015], np.tile([0, 0, -1.0], (4, 1)), np.array([[1, 0], [0, 0], [0, 1], [1, 1]]), np.array([0, 2, 1, 0, 3, 2]), smat)
     # snow: skinned flakes, one joint each
     fmat = UsdShade.Material.Define(st, '/Root/Looks/Snow'); fs = UsdShade.Shader.Define(st, '/Root/Looks/Snow/S'); fs.CreateIdAttr('UsdPreviewSurface')
     fs.CreateInput('diffuseColor', Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(1, 1, 1)); fs.CreateInput('emissiveColor', Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(0.55, 0.6, 0.65))
@@ -223,19 +224,21 @@ def write_glb(out, ch, sign, flakes, flake_r, tmp):
         meshes.append({'name': name, 'primitives': [{'attributes': at, 'indices': acc(I.astype(np.uint32), 5125, 'SCALAR', 34963), 'material': mat}]})
         return len(meshes) - 1
     nodes.append({'name': 'Character', 'mesh': add_mesh('Character', P, N, UV, I, 0)})
-    sidx = texture('0/sign.png', 'image/png')
-    materials.append({'name': 'sign', 'doubleSided': False, 'alphaMode': 'MASK', 'alphaCutoff': 0.5, 'emissiveFactor': [0.12, 0.12, 0.12],
-                      'pbrMetallicRoughness': {'baseColorTexture': {'index': sidx}, 'metallicFactor': 0, 'roughnessFactor': 0.6}})
-    (w, h, cy, z) = sign
-    q = np.array([[-w / 2, cy - h / 2, z], [w / 2, cy - h / 2, z], [w / 2, cy + h / 2, z], [-w / 2, cy + h / 2, z]])
-    nodes.append({'name': 'SignFront', 'mesh': add_mesh('SignFront', q + [0, 0, 0.0015], np.tile([0, 0, 1.0], (4, 1)), np.array([[0, 1], [1, 1], [1, 0], [0, 0]]), np.array([0, 1, 2, 0, 2, 3]), 1)})
-    nodes.append({'name': 'SignBack', 'mesh': add_mesh('SignBack', q - [0, 0, 0.0015], np.tile([0, 0, -1.0], (4, 1)), np.array([[1, 1], [0, 1], [0, 0], [1, 0]]), np.array([0, 2, 1, 0, 3, 2]), 1)})
-    materials.append({'name': 'snow', 'emissiveFactor': [0.55, 0.6, 0.65], 'pbrMetallicRoughness': {'baseColorFactor': [1, 1, 1, 1], 'metallicFactor': 0, 'roughnessFactor': 0.9}})
-    sv, sf = icosphere(flake_r); svn = sv / np.linalg.norm(sv, axis=1, keepdims=True)
-    fm = add_mesh('Flake', sv, svn, None, sf.ravel(), 2)
-    F = FPS * LOOP_S; times = acc(np.arange(F + 1, dtype=np.float32) / FPS, 5126, 'SCALAR', mm=True)
+    if sign:
+     sidx = texture('0/sign.png', 'image/png')
+     materials.append({'name': 'sign', 'doubleSided': False, 'alphaMode': 'MASK', 'alphaCutoff': 0.5, 'emissiveFactor': [0.12, 0.12, 0.12],
+                       'pbrMetallicRoughness': {'baseColorTexture': {'index': sidx}, 'metallicFactor': 0, 'roughnessFactor': 0.6}})
+     (w, h, cy, z) = sign
+     q = np.array([[-w / 2, cy - h / 2, z], [w / 2, cy - h / 2, z], [w / 2, cy + h / 2, z], [-w / 2, cy + h / 2, z]])
+     nodes.append({'name': 'SignFront', 'mesh': add_mesh('SignFront', q + [0, 0, 0.0015], np.tile([0, 0, 1.0], (4, 1)), np.array([[0, 1], [1, 1], [1, 0], [0, 0]]), np.array([0, 1, 2, 0, 2, 3]), 1)})
+     nodes.append({'name': 'SignBack', 'mesh': add_mesh('SignBack', q - [0, 0, 0.0015], np.tile([0, 0, -1.0], (4, 1)), np.array([[1, 1], [0, 1], [0, 0], [1, 0]]), np.array([0, 2, 1, 0, 3, 2]), 1)})
     samplers, channels = [], []
-    for i, fl in enumerate(flakes):
+    if flakes:
+     materials.append({'name': 'snow', 'emissiveFactor': [0.55, 0.6, 0.65], 'pbrMetallicRoughness': {'baseColorFactor': [1, 1, 1, 1], 'metallicFactor': 0, 'roughnessFactor': 0.9}})
+     sv, sf = icosphere(flake_r); svn = sv / np.linalg.norm(sv, axis=1, keepdims=True)
+     fm = add_mesh('Flake', sv, svn, None, sf.ravel(), len(materials) - 1)
+     F = FPS * LOOP_S; times = acc(np.arange(F + 1, dtype=np.float32) / FPS, 5126, 'SCALAR', mm=True)
+     for i, fl in enumerate(flakes):
         nodes.append({'name': f'flake{i:03d}', 'mesh': fm, 'translation': fl['pos'][0].tolist(), 'scale': [fl['size']] * 3})
         samplers.append({'input': times, 'output': acc(fl['pos'].astype(np.float32), 5126, 'VEC3'), 'interpolation': 'LINEAR'})
         channels.append({'sampler': len(samplers) - 1, 'target': {'node': len(nodes) - 1, 'path': 'translation'}})
@@ -244,8 +247,8 @@ def write_glb(out, ch, sign, flakes, flake_r, tmp):
     j = {'asset': {'version': '2.0', 'generator': 'build_character.py'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}],
          'nodes': nodes, 'meshes': meshes, 'materials': materials, 'textures': textures, 'images': images,
          'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}],
-         'animations': [{'name': 'snow', 'samplers': samplers, 'channels': channels}],
          'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
+    if channels: j['animations'] = [{'name': 'snow', 'samplers': samplers, 'channels': channels}]
     while len(blob) % 4: blob.append(0)
     j['buffers'][0]['byteLength'] = len(blob)
     js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)
@@ -260,6 +263,7 @@ def main():
     ap.add_argument('--height', type=float, default=0.22); ap.add_argument('--title', default='Merry Christmas')
     ap.add_argument('--snow', type=int, default=150); ap.add_argument('--yaw', type=float, default=0.0)
     ap.add_argument('--tex', type=int, default=2048)
+    ap.add_argument('--plain', action='store_true', help='model only: no sign, no snow')
     a = ap.parse_args()
     P, N, UV, I, tex, fac = read_glb(a.char)
     if a.yaw:
@@ -274,16 +278,19 @@ def main():
         img = img.convert(mode); img.thumbnail((a.tex, a.tex), Image.LANCZOS)
         img.save(os.path.join(tmp, '0', f), quality=90) if f.endswith('jpg') else img.save(os.path.join(tmp, '0', f), optimize=True)
     save(tex['base'], 'char_base.jpg', 'RGB'); save(tex['normal'], 'char_normal.png', 'RGB'); save(tex['mr'], 'char_mr.png', 'RGB')
-    sw, sh = title_png(a.title, os.path.join(tmp, '0', 'sign.png'))
-    width = max(0.24, (hi[0] - lo[0]) * 1.15); height = width * sh / sw
-    sign = (width, height, a.height + 0.03 + height / 2, 0.0)
-    radius = max(0.2, width * 0.75); top = sign[2] + height / 2 + 0.06
-    flakes = snow_paths(a.snow, radius, top)
+    if a.plain:
+        sign, flakes, width, a.snow = None, [], 0.0, 0
+    else:
+        sw, sh = title_png(a.title, os.path.join(tmp, '0', 'sign.png'))
+        width = max(0.24, (hi[0] - lo[0]) * 1.15); height = width * sh / sw
+        sign = (width, height, a.height + 0.03 + height / 2, 0.0)
+        radius = max(0.2, width * 0.75); top = sign[2] + height / 2 + 0.06
+        flakes = snow_paths(a.snow, radius, top)
     os.makedirs(a.out, exist_ok=True)
     ch = (P, N, UV, I, tex, fac)
     write_usdz(os.path.join(a.out, a.name + '.usdz'), a.name, ch, sign, flakes, 0.0035, tmp)
     write_glb(os.path.join(a.out, a.name + '.glb'), ch, sign, flakes, 0.0035, tmp)
-    shutil.copy(os.path.join(tmp, '0', 'sign.png'), os.path.join(a.out, a.name + '-sign.png'))
+    if sign: shutil.copy(os.path.join(tmp, '0', 'sign.png'), os.path.join(a.out, a.name + '-sign.png'))
     shutil.rmtree(tmp)
     print(a.name, f'character {a.height*100:.0f} cm, sign {width*100:.0f} cm wide, {a.snow} flakes, {LOOP_S}s loop')
 
