@@ -11,7 +11,7 @@
   "standAt": 0.9,
   "free_usdz": "../snowman/snowman.usdz",
   "free_glb": "../snowman/snowman.glb",
-  "page": "camera.html?p=snowman"
+  "page": ""
  },
  {
   "id": "santa",
