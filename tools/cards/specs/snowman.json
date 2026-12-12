@@ -1,0 +1,15 @@
+{
+  "id": "snowman",
+  "title": "Snowman",
+  "blurb": "A snowy village scene in 6 layers",
+  "thumb": "../art/snowman.jpg",
+  "model_glb": "../../../snowman/snowman.glb",
+  "model_usdz": "../../../snowman/snowman.usdz",
+  "art_width_m": 0.20,
+  "display_width_cm": 13,
+  "stand_at": 0.9,
+  "order": 0,
+  "site_usdz": "../snowman/snowman.usdz",
+  "site_glb": "../snowman/snowman.glb",
+  "site_page": "camera.html?p=snowman"
+}
