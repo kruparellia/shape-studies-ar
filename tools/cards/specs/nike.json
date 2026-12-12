@@ -8,5 +8,8 @@
   "art_width_m": 0.3,
   "display_width_cm": 13,
   "stand_at": 0.9,
-  "order": 2
+  "order": 2,
+  "site_usdz": "../nike/nike.usdz",
+  "site_glb": "../nike/nike.glb",
+  "site_page": "../nike/"
 }

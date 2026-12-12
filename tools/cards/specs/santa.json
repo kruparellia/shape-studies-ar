@@ -8,5 +8,8 @@
   "art_width_m": 0.2,
   "display_width_cm": 13,
   "stand_at": 0.9,
-  "order": 1
+  "order": 1,
+  "site_usdz": "../shape-studies.usdz",
+  "site_glb": "../shape-studies.glb",
+  "site_page": ".././"
 }
