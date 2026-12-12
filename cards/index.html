@@ -44,7 +44,7 @@ h2{font:600 15px system-ui,sans-serif;letter-spacing:.08em;text-transform:upperc
       <li>Move your phone slowly over a table or the floor until it appears.</li>
       <li>Drag to move it, pinch to make it bigger or smaller, and walk around it.</li>
     </ol>
-    <p style="margin:10px 0 0">Tap <em>Selfie camera</em> to put it next to you with the front camera and take a photo. The 🤳 button switches cameras.</p>
+    <p style="margin:10px 0 0">Tap <em>Camera + selfie</em> to take photos with it: it opens on the back camera, and the 🤳 button flips to selfie.</p>
   </div>
 </div>
 <script>
@@ -66,7 +66,7 @@ fetch('pieces.json').then(r => r.json()).then(list => {
     } else a.href = p.page;
     const cap = document.createElement('span'); cap.textContent = p.title;
     if (p.blurb) { const s = document.createElement('small'); s.textContent = p.blurb; cap.append(s); }
-    const cam = document.createElement('a'); cam.className = 'cam'; cam.href = 'camera.html?p=' + encodeURIComponent(p.id); cam.textContent = '🤳 Selfie camera';
+    const cam = document.createElement('a'); cam.className = 'cam'; cam.href = 'camera.html?p=' + encodeURIComponent(p.id); cam.textContent = '📷 Camera + selfie';
     li.append(a, cap, cam); g.append(li);
   }
 });

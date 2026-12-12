@@ -51,7 +51,7 @@ const want = new URLSearchParams(location.search).get('p');
 const pieces = await (await fetch('pieces.json')).json();
 const piece = pieces.find(p => p.id === want) || pieces[0];
 $('title').textContent = piece.title;
-let facing = new URLSearchParams(location.search).get('cam') === 'back' ? 'environment' : 'user';
+let facing = new URLSearchParams(location.search).get('cam') === 'selfie' ? 'user' : 'environment';
 
 // ---------- camera at the highest resolution the phone offers ----------
 const video = $('video');
